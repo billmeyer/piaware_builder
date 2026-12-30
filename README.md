@@ -2,6 +2,22 @@
 
 This handles assembling and building the piaware Debian package.
 
+## Build targets
+
+`sensible-build.sh` assembles a selfcontained package tree for a target distribution. Besides the Debian releases (`stretch`, `buster`, `bullseye`, `bookworm`, `trixie`), it also supports Ubuntu targets, which reuse the package tree of the closest supported Debian release and stamp the package version with a `~ubuntu<release>+` suffix:
+
+| Target | Base | Version suffix |
+|---|---|---|
+| `jammy` (Ubuntu 22.04) | bullseye | `~ubuntu2204+` |
+| `noble` (Ubuntu 24.04) | trixie | `~ubuntu2404+` |
+| `resolute` (Ubuntu 26.04) | trixie | `~ubuntu2604+` |
+
+For example, to build for Ubuntu 26.04 (Resolute):
+
+```
+./sensible-build.sh resolute
+```
+
 ## Checking everything is up to date
 
 Update piaware_builder/changelog if needed.
@@ -33,7 +49,7 @@ sudo apt install build-essential git devscripts debhelper tcl8.6-dev \
   libboost-filesystem-dev patchelf
 ```
 
-Additional packages are needed in order to build PiAware on Debian Trixie:
+Additional packages are needed in order to build PiAware on Debian Trixie (and on the Ubuntu noble/resolute targets, which use the Trixie package tree):
 
 ```
 sudo apt install python3-build python3-pyasyncore python3-filelock
@@ -59,6 +75,8 @@ If you are running a version of Debian that includes packages newer than
 those in Debian Buster, then the version constraint won't matter - but you
 should still check that you have a package version that actually fixes
 the problem!
+
+The same applies to the Ubuntu targets: the `tcl-tls` package from the Ubuntu archives (1.8.0 on Ubuntu 26.04) satisfies the version constraint in the package control file, and FlightAware's `+fa1` rebuilds are not available for Ubuntu.
 
 For background, see the upstream bug report at
 https://core.tcl-lang.org/tcltls/tktview?name=6dd5588df6

@@ -19,7 +19,7 @@ shallow_clone() {
 }
 
 usage() {
-  echo "syntax: $0 <bullseye|bookworm|trixie>" >&2
+  echo "syntax: $0 <stretch|buster|bullseye|bookworm|trixie|jammy|noble|resolute>" >&2
   exit 1
 }
 
@@ -68,6 +68,12 @@ case $dist in
     debdist=trixie
     targetdist=noble
     extraversion="~ubuntu2404+"
+    ;;
+  resolute)
+    # Ubuntu 26.04 LTS
+    debdist=trixie
+    targetdist=resolute
+    extraversion="~ubuntu2604+"
     ;;
   *)
     echo "unknown build distribution $1" >&2
