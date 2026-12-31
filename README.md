@@ -57,6 +57,8 @@ sudo apt install python3-build python3-pyasyncore python3-filelock
 
 If you use pdebuild it will do most of this for you.
 
+Building the receiver packages (see "Receiver packages" below) additionally requires the SDR development libraries.
+
 ## Caveat about tcl-tls
 
 The tcl-tls versions currently packaged by Debian include a bug that
@@ -103,6 +105,29 @@ pdebuild
 ```
 
 etc.
+
+## Receiver packages (dump1090-fa, dump978-fa)
+
+The piaware package contains only the client and the `faup1090`/`faup978` conversion helpers. The receiver software itself (`dump1090-fa`, `dump978-fa`, and the `skyaware978` web interface) is packaged separately — it appears under `Suggests:` in the piaware control file and is not part of the piaware package build.
+
+The `dump1090` and `dump978` source trees that `sensible-build.sh` clones into the package tree each carry their own `debian/` packaging. For the Ubuntu targets, `sensible-build.sh` applies the adjustments they need (version stamping like the piaware package, and — on resolute — replacing the `libncurses5-dev` build dependency, which no longer exists there, with `libncurses-dev`).
+
+To build the receiver packages:
+
+```
+./build-receivers.sh resolute
+```
+
+This runs `dpkg-buildpackage` in `package-resolute/dump1090` and `package-resolute/dump978`, then collects the resulting `.deb` files into the top-level directory next to the piaware package.
+
+In addition to the piaware build dependencies, the receiver packages need:
+
+```
+sudo apt install librtlsdr-dev libbladerf-dev libhackrf-dev liblimesuite-dev \
+  libsoapysdr-dev libusb-1.0-0-dev pkg-config libncurses-dev
+```
+
+Note: the dump978-fa build is memory-hungry; on machines with less than about 4 GB of RAM you may need to add swap.
 
 ## Fixing problems
 

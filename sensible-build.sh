@@ -207,7 +207,25 @@ if [ -n "$extraversion" ]
 then
     echo "Updating changelog for $targetdist build"
     dch --changelog $OUTDIR/debian/changelog --local "$extraversion" --distribution "$targetdist" --force-distribution "Automated backport build via piaware_builder"
+
+    # stamp the receiver package versions the same way (see build-receivers.sh)
+    for receiver in dump1090 dump978
+    do
+        echo "Updating $receiver changelog for $targetdist build"
+        dch --changelog $OUTDIR/$receiver/debian/changelog --local "$extraversion" --distribution "$targetdist" --force-distribution "Automated backport build via piaware_builder"
+    done
 fi
+
+case $targetdist in
+    jammy|noble|resolute)
+        # libncurses5-dev has been dropped from newer Ubuntu releases (the
+        # transitional package is gone entirely in resolute). dump1090 only
+        # needs the ncurses development files for linking, so use
+        # libncurses-dev instead.
+        echo "Applying ncurses build-dependency fix for $targetdist"
+        sed -i -e 's/libncurses5-dev/libncurses-dev/' $OUTDIR/dump1090/debian/control
+        ;;
+esac
 
 # ok, ready to go.
 echo "Ok, package is ready to be built in $OUTDIR"
